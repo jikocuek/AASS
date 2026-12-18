@@ -1,6 +1,6 @@
 # Code Video Native — Android 1.0.1
 
-Android-native MVP using Kotlin and Jetpack Compose. This update hardens the APK build pipeline and produces both a universal debug APK and a test-installable release APK.
+Android-native MVP using Kotlin and Jetpack Compose. This update fixes the GitHub Actions SDK setup failure found in the uploaded logs and produces both a universal debug APK and a test-installable release APK.
 
 ## Build environment
 - JDK 17
@@ -18,7 +18,7 @@ Android-native MVP using Kotlin and Jetpack Compose. This update hardens the APK
 5. Download artifact `CodeVideoNative-1.0.1-verified` and extract it.
 6. Install `app-debug.apk` first for testing. `app-release.apk` is also signed with the standard debug key for convenient local testing; it is **not** a Play Store release signing key.
 
-The workflow verifies that each APK is a readable ZIP, has a valid APK signature, is ZIP-aligned, and contains the expected package ID and minimum SDK. It also records SHA-256 checksums.
+The workflow uses the Android SDK already installed on GitHub-hosted Ubuntu runners. It deliberately avoids the legacy `android-actions/setup-android` setup path that attempted to install the removed SDK package `tools` and failed with `Warning: Failed to find package 'tools'`. It then installs the required platform/build-tools packages. The workflow verifies that each APK is a readable ZIP, has a valid APK signature, is ZIP-aligned, and contains the expected package ID and minimum SDK. It also records SHA-256 checksums.
 
 ## Build locally
 Open the folder in Android Studio with JDK 17 and Android SDK 35 installed, then run:
