@@ -1,46 +1,36 @@
-# Code Video Native — Android 1.0.1
+# CodeVideo Native 2.0
 
-Android-native MVP using Kotlin and Jetpack Compose. This update fixes the GitHub Actions SDK setup failure found in the uploaded logs and produces both a universal debug APK and a test-installable release APK.
+Android wrapper for the original Code → Video composition engine. This update replaces the old placeholder Kotlin template renderer with the original JavaScript Canvas 2D runtime.
 
-## Build environment
-- JDK 17
-- Android SDK Platform 35
-- Android Build Tools 35.0.0
-- Gradle 8.9
-- Android Gradle Plugin 8.7.3
-- Kotlin 2.0.21
+## Important behavior change
 
-## Build on GitHub (recommended)
-1. Extract this folder and upload its **contents** to the root of a GitHub repository. `settings.gradle.kts` must be at repository root.
-2. Open **Actions** → **Build and Verify Android APK**.
-3. Run workflow manually, or push to `main` / `master`.
-4. Wait for all verification steps to pass.
-5. Download artifact `CodeVideoNative-1.0.1-verified` and extract it.
-6. Install `app-debug.apk` first for testing. `app-release.apk` is also signed with the standard debug key for convenient local testing; it is **not** a Play Store release signing key.
+- The editor executes the composition code entered in the editor.
+- The live preview uses the original `compile()` and Canvas 2D composition engine.
+- Render captures the same Canvas while the composition's JavaScript function is evaluated at the selected timestamps. It does not select a hard-coded Kotlin template.
+- The app records the live canvas using Android WebView `MediaRecorder` and writes the resulting video to `Movies/CodeVideo` on Android 10+.
+- The app also stores rendered videos in local IndexedDB for the in-app Gallery.
+- Video codec/container is selected from formats supported by the device WebView. MP4/H.264 is preferred when supported; otherwise WebM is used. The file extension and MIME type follow the selected encoder.
+- Saved compositions and drafts use localStorage.
 
-The workflow uses the Android SDK already installed on GitHub-hosted Ubuntu runners. It deliberately avoids the legacy `android-actions/setup-android` setup path that attempted to install the removed SDK package `tools` and failed with `Warning: Failed to find package 'tools'`. It then installs the required platform/build-tools packages. The workflow verifies that each APK is a readable ZIP, has a valid APK signature, is ZIP-aligned, and contains the expected package ID and minimum SDK. It also records SHA-256 checksums.
+## Build
 
-## Build locally
-Open the folder in Android Studio with JDK 17 and Android SDK 35 installed, then run:
+1. Upload the contents of this folder to a GitHub repository.
+2. Open Actions.
+3. Run **Build CodeVideo Native 2.0**.
+4. Download `CodeVideoNative-2.0-APK` containing debug and release APKs.
 
-```bash
-gradle --no-daemon clean assembleDebug assembleRelease
-```
+The workflow checks ZIP integrity, APK signatures, alignment, and package ID.
 
-Outputs:
-- `app/build/outputs/apk/debug/app-debug.apk`
-- `app/build/outputs/apk/release/app-release.apk`
+## Device requirements
 
-## Compatibility
-- Application ID: `com.zikoproject.codevideo`
-- Version: `1.0.1` (versionCode 2)
-- Minimum Android: 8.0 / API 26
-- Target Android SDK: 35
-- Universal APK; ABI splits are disabled
-- Built for modern Android devices including Android 16. The workflow must pass before treating an APK as verified.
+- Android 8.0+ (API 26+); Android 10+ recommended for saving directly to `Movies/CodeVideo`.
+- WebView with Canvas `captureStream()` and MediaRecorder support.
+- 30 FPS and moderate resolution are recommended for long or complex compositions. Recording is real-time, so a 15-second composition takes about 15 seconds to record.
 
-## Important scope note
-This is still an Android-native MVP, not a complete feature-for-feature migration of the original web application. The source web app uses a JavaScript Canvas composition runtime and a Node.js + FFmpeg server renderer. The current native editor's code field is not yet wired to execute arbitrary JavaScript compositions, and the complete 532-effect audio library, audio timeline, Groq transcription, and server renderer are not ported. The native export path currently renders its built-in templates. These are feature-porting tasks, separate from APK installation/packaging.
+## Limitations in this self-contained Android build
 
-## If Android still says “There was a problem parsing the package”
-Do not repeatedly reinstall the same file. Confirm that the downloaded artifact was extracted and that you selected `app-debug.apk` or `app-release.apk` (not the artifact ZIP). If the workflow passes but this exact APK still fails, upload the APK itself and the device installer error so its manifest/signature can be checked against the failing binary.
+The original web project uses a Node.js + FFmpeg server for server-side frame batching, audio mixing, sound-effect timeline generation, system monitoring, cleanup, and Groq transcription proxy. Those server-dependent functions are not silently simulated here. The editor, props, saved compositions, JavaScript Canvas preview, real-time video capture, and local video gallery are packaged in the Android app. Audio mixing/SFX timeline and server-backed transcription/storage controls still require the original Node.js server edition and are not part of this standalone build.
+
+## Source
+
+The original web engine and documentation are included under `app/src/main/assets/site/`. The original license is included as `LICENSE.txt`.
