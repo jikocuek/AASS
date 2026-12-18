@@ -7,7 +7,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.widget.FrameLayout
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -26,6 +28,20 @@ class MainActivity : ComponentActivity() {
     private var videoUri: Uri? = null
     private var videoOutput: OutputStream? = null
     private var videoMime: String = "video/webm"
+    private var insTop = -1f
+    private var insBottom = 0f
+    private var imeOn = false
+
+    private fun pushInsets() {
+        if (!::webView.isInitialized) return
+        val d = resources.displayMetrics.density
+        var t = insTop
+        if (t < 0f) {
+            val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+            t = if (id > 0) resources.getDimensionPixelSize(id) / d else 24f
+        }
+        webView.evaluateJavascript("window.__zInsets&&window.__zInsets($t,$insBottom,0,0,$imeOn)", null)
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +64,7 @@ class MainActivity : ComponentActivity() {
         webView.settings.setSupportMultipleWindows(false)
         webView.addJavascriptInterface(NativeBridge(), "AndroidVideo")
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) { pushInsets() }
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url ?: return false
                 return url.scheme == "http" || url.scheme == "https"
@@ -75,12 +92,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
-            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
+        val root = FrameLayout(this)
+        root.setBackgroundColor(android.graphics.Color.rgb(14, 15, 17))
+        root.addView(webView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val d = resources.displayMetrics.density
+            val sb = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            imeOn = insets.isVisible(WindowInsetsCompat.Type.ime()) && ime.bottom > 0
+            v.setPadding(sb.left, 0, sb.right, if (imeOn) ime.bottom else 0)
+            insTop = sb.top / d
+            insBottom = sb.bottom / d
+            pushInsets()
             WindowInsetsCompat.CONSUMED
         }
-        setContentView(webView)
+        setContentView(root)
+        ViewCompat.requestApplyInsets(root)
         webView.loadUrl("file:///android_asset/site/index.html")
     }
 
