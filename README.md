@@ -1,39 +1,46 @@
-# Code Video Native — Android MVP
+# Code Video Native — Android 1.0.1
 
-A native Android Studio starter port of the supplied **Code → Video** project. The app UI is Kotlin + Jetpack Compose (not a website wrapper), with a dark graphite/violet Material 3 interface, native editor screen, template selector, preview panel, render settings, and Gallery destination.
+Android-native MVP using Kotlin and Jetpack Compose. This update hardens the APK build pipeline and produces both a universal debug APK and a test-installable release APK.
 
-## What's implemented
+## Build environment
+- JDK 17
+- Android SDK Platform 35
+- Android Build Tools 35.0.0
+- Gradle 8.9
+- Android Gradle Plugin 8.7.3
+- Kotlin 2.0.21
 
-- Native Compose dashboard, editor, render, and gallery screens.
-- Aurora, Orbit, and Pulse built-in animation templates.
-- Native MP4 export using Android `MediaRecorder` (H.264, 720×1280, 30 FPS) to `Movies/CodeVideo` through MediaStore.
-- GitHub Actions workflow to build and upload a debug APK.
-- Original composition reference docs, template source, and skill guide are retained under `app/src/main/assets/original-web/` for porting reference.
+## Build on GitHub (recommended)
+1. Extract this folder and upload its **contents** to the root of a GitHub repository. `settings.gradle.kts` must be at repository root.
+2. Open **Actions** → **Build and Verify Android APK**.
+3. Run workflow manually, or push to `main` / `master`.
+4. Wait for all verification steps to pass.
+5. Download artifact `CodeVideoNative-1.0.1-verified` and extract it.
+6. Install `app-debug.apk` first for testing. `app-release.apk` is also signed with the standard debug key for convenient local testing; it is **not** a Play Store release signing key.
+
+The workflow verifies that each APK is a readable ZIP, has a valid APK signature, is ZIP-aligned, and contains the expected package ID and minimum SDK. It also records SHA-256 checksums.
+
+## Build locally
+Open the folder in Android Studio with JDK 17 and Android SDK 35 installed, then run:
+
+```bash
+gradle --no-daemon clean assembleDebug assembleRelease
+```
+
+Outputs:
+- `app/build/outputs/apk/debug/app-debug.apk`
+- `app/build/outputs/apk/release/app-release.apk`
+
+## Compatibility
+- Application ID: `com.zikoproject.codevideo`
+- Version: `1.0.1` (versionCode 2)
+- Minimum Android: 8.0 / API 26
+- Target Android SDK: 35
+- Universal APK; ABI splits are disabled
+- Built for modern Android devices including Android 16. The workflow must pass before treating an APK as verified.
 
 ## Important scope note
+This is still an Android-native MVP, not a complete feature-for-feature migration of the original web application. The source web app uses a JavaScript Canvas composition runtime and a Node.js + FFmpeg server renderer. The current native editor's code field is not yet wired to execute arbitrary JavaScript compositions, and the complete 532-effect audio library, audio timeline, Groq transcription, and server renderer are not ported. The native export path currently renders its built-in templates. These are feature-porting tasks, separate from APK installation/packaging.
 
-This is a **native MVP**, not a complete feature-equivalent rewrite of the original web application yet. The supplied project uses a JavaScript Canvas composition engine and a Node.js + FFmpeg server. The native editor currently stores editable JavaScript text, but the native MP4 renderer currently renders the three built-in native templates; it does not execute arbitrary JavaScript compositions. Audio tracks, the 532-effect timeline, Groq transcription, import/export of composition JSON, and the original dynamic property schema are not ported in this MVP. The source files are preserved for subsequent migration.
-
-## Build in Android Studio
-
-1. Open this folder in Android Studio (recent version with Android Gradle Plugin 8.7 support).
-2. Use JDK 17.
-3. Let Gradle sync.
-4. Select **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-5. APK: `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Build with GitHub Actions
-
-1. Create a GitHub repository and upload the contents of this folder.
-2. Push to `main` / `master`, or open **Actions → Build Android APK → Run workflow**.
-3. Download the `CodeVideoNative-debug` artifact from the workflow run.
-
-## Requirements
-
-- Android 8.0+ (minSdk 26).
-- Android 10+ recommended for MP4 export to the Movies collection.
-- JDK 17 and Gradle 8.9 (the workflow installs these).
-
-## Original project
-
-The supplied Code → Video project is licensed under the terms in `ORIGINAL-LICENSE.txt`. Original reference files are included in `app/src/main/assets/original-web/`.
+## If Android still says “There was a problem parsing the package”
+Do not repeatedly reinstall the same file. Confirm that the downloaded artifact was extracted and that you selected `app-debug.apk` or `app-release.apk` (not the artifact ZIP). If the workflow passes but this exact APK still fails, upload the APK itself and the device installer error so its manifest/signature can be checked against the failing binary.

@@ -11,10 +11,32 @@ android {
         applicationId = "com.zikoproject.codevideo"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
     buildFeatures { compose = true }
+    // Build one universal APK: no ABI split that could exclude a device.
+    splits {
+        abi { isEnable = false }
+    }
+    packaging {
+        resources.excludes += setOf(
+            "META-INF/AL2.0",
+            "META-INF/LGPL2.1",
+            "META-INF/DEPENDENCIES",
+            "META-INF/LICENSE*",
+            "META-INF/NOTICE*"
+        )
+    }
+    buildTypes {
+        debug { isMinifyEnabled = false }
+        release {
+            // A locally installable test build. For Play Store distribution,
+            // replace this with a private release keystore.
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
