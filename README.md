@@ -1,5 +1,7 @@
 # ZCODE (CodeVideo Native 2.1)
 
+Update 2.2: navbar melayang, mode keyboard (navbar otomatis sembunyi), preview dibatasi 40% tinggi layar, tombol Back kembali ke tab Buat, ukuran font tidak ikut skala sistem.
+
 Update 2.1: tampilan baru yang rapi untuk pengguna awam, navbar 4 menu (Buat, Render, Galeri, Simpan), logo ZCODE, layar loading animasi logo, ikon offline (tanpa CDN).
 
 

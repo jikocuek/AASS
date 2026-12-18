@@ -37,6 +37,9 @@ class MainActivity : ComponentActivity() {
         webView = WebView(this)
         webView.setBackgroundColor(android.graphics.Color.rgb(14, 15, 17))
         webView.settings.javaScriptEnabled = true
+        webView.settings.textZoom = 100
+        webView.settings.setSupportZoom(false)
+        webView.overScrollMode = android.view.View.OVER_SCROLL_NEVER
         webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = true
         webView.settings.allowContentAccess = true
@@ -92,7 +95,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
+        if (!::webView.isInitialized) { super.onBackPressed(); return }
+        val js = "(function(){var o=document.getElementById('overlay');if(o&&o.classList.contains('show')){document.getElementById('mCancel').click();return 1}" +
+            "var a=document.querySelector('.page.active');if(a&&a.id!=='page-editor'){showTab('editor');return 1}return 0})()"
+        webView.evaluateJavascript(js) { r -> if (r != "1") super@MainActivity.onBackPressed() }
     }
 
     override fun onDestroy() {

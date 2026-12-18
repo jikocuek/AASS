@@ -114,3 +114,46 @@ nav.bottomnav{grid-template-columns:repeat(4,1fr)!important;padding:6px 8px calc
 @keyframes spUp{to{opacity:1;transform:none}}
 @keyframes spFade{to{opacity:1}}
 @keyframes spBar{to{transform:scaleX(1)}}
+
+/* ===== v2.2 — hardening mobile ===== */
+html{overflow-x:hidden;scroll-padding-top:72px}
+body{overflow-x:hidden;touch-action:manipulation}
+img,video,canvas,svg{max-width:100%}
+.card,.prop,.job-item,.saved-row,.vid-info,.audio-row,.sys-item,.txt{min-width:0}
+.note,.name,.meta,pre.doc{overflow-wrap:anywhere}
+pre.doc{max-width:100%;overflow-x:auto}
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.appbar{z-index:30;background:rgba(14,15,17,.97)}
+
+/* navbar melayang */
+nav.bottomnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;padding:6px;gap:4px;border-radius:24px;border:1px solid var(--outline-v);background:#17191D;box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.4);transition:transform .22s ease,opacity .22s ease}
+.nav-item{border-radius:18px;padding:8px 0 6px;transition:background .2s}
+.nav-item.active{background:var(--pc)}
+.nav-item.active::before{content:none}
+body.kbd nav.bottomnav{transform:translateY(140%);opacity:0;pointer-events:none}
+body.kbd main{padding-bottom:28px}
+#snackbars{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+/* preview tidak boleh menutupi layar */
+.stage{max-height:min(40vh,360px);width:100%}
+canvas{max-height:min(40vh,360px);max-width:100%;object-fit:contain}
+.result video{max-height:min(40vh,360px);object-fit:contain}
+.vid video{max-height:220px;object-fit:contain}
+.vid{content-visibility:auto;contain-intrinsic-size:auto 300px}
+textarea{resize:none;height:260px;overscroll-behavior:contain}
+.vid-actions .btn,.job-actions .btn{min-width:0;padding:0 8px}
+.save-row{flex-wrap:wrap}
+.chips{row-gap:8px}
+
+/* performa */
+.page.active{animation-duration:.18s}
+.btn::after,.icon-btn::after,.chip::after{will-change:opacity}
+@media (max-width:360px){
+  main{padding-left:12px;padding-right:12px}
+  .steps li{padding:8px;font-size:11.5px}
+  .steps b{font-size:12.5px}
+  .card{padding:14px}
+  .nav-item{font-size:10.5px}
+  .sp-name{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
