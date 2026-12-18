@@ -3,38 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#141218">
+<meta name="theme-color" content="#0E0F11">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CodeVideo">
-<meta name="theme-color" content="#141218"><title>Code Video Studio</title>
-<link rel="manifest" >
+<meta name="apple-mobile-web-app-title" content="ZCODE">
+<meta name="theme-color" content="#0E0F11"><title>ZCODE</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="icons.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="zcode.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <svg class="sp-mark" viewBox="0 0 512 512" width="128" height="128">
+    <rect class="sp-tile" x="8" y="8" width="496" height="496" rx="112"/>
+    <path class="sp-z" d="M160 158H380L132 354H352" pathLength="1"/>
+  </svg>
+  <div class="sp-name"><span>Z</span><span>C</span><span>O</span><span>D</span><span>E</span></div>
+  <div class="sp-sub">Code → Video Studio</div>
+  <div class="sp-bar"><i></i></div>
+</div>
+<script>
+(function(){var s=document.getElementById('splash'),t=Date.now(),d=false;
+function go(){if(d)return;d=true;setTimeout(function(){s.className='out';setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},450)},Math.max(0,2500-(Date.now()-t)));}
+if(document.readyState==='complete')go();else window.addEventListener('load',go);setTimeout(go,4000)})();
+</script>
 
 <header class="appbar">
-  <h1 id="pageTitle">Editor</h1>
+  <img class="brand" src="icons/icon-192.png" alt="ZCODE">
+  <h1 id="pageTitle">Buat Video</h1>
+  <button class="hb" data-tab="docs" aria-label="Bantuan"><i class="fa-solid fa-book"></i></button>
+  <button class="hb" data-tab="settings" aria-label="Setelan"><i class="fa-solid fa-gear"></i></button>
 </header>
 
 <main>
 
   <!-- EDITOR -->
   <section class="page active" id="page-editor">
+    <div class="card hero">
+      <h2>Buat video dari kode</h2>
+      <p>Tiga langkah saja, tidak perlu paham pemrograman.</p>
+      <ol class="steps">
+        <li><b>Pilih</b>template</li>
+        <li><b>Ubah</b>teks &amp; warna</li>
+        <li><b>Render</b>jadi video</li>
+      </ol>
+    </div>
+
     <div class="card">
-      <div class="card-title"><i class="fa-solid fa-shapes"></i> Template</div>
+      <div class="card-title"><i class="fa-solid fa-shapes"></i> Pilih template</div>
       <div class="select-wrap">
         <select id="tplSelect" class="field"></select>
         <i class="fa-solid fa-chevron-down"></i>
       </div>
-      <p class="note">Pilih template untuk mengisi kode. Kode bisa diedit setelahnya.</p>
+      <p class="note">Template adalah contoh animasi siap pakai. Tinggal pilih satu.</p>
     </div>
 
     <div class="card">
-      <div class="card-title"><i class="fa-solid fa-code"></i> Composition</div>
+      <div class="card-head">
+        <div class="card-title"><i class="fa-solid fa-sliders"></i> Ubah isi animasi</div>
+        <button class="btn text" id="resetProps"><i class="fa-solid fa-arrow-rotate-left"></i> Kembalikan</button>
+      </div>
+      <div id="propsGrid"></div>
+    </div>
+    <button class="btn filled lg cta" type="button" onclick="showTab('render')"><i class="fa-solid fa-clapperboard"></i> Lanjut ke Render</button>
+
+    <details class="card adv">
+      <summary><i class="fa-solid fa-code"></i><span>Mode lanjutan<small>Edit kode langsung</small></span></summary>
+      <div class="adv-body">
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-code"></i> Kode animasi</div>
       <textarea id="code" spellcheck="false"></textarea>
       <div class="row-actions">
         <button class="btn outlined" id="reset"><i class="fa-solid fa-rotate-left"></i> Reset</button>
@@ -46,58 +85,31 @@
 
     <div class="card" id="lintCard">
       <div class="card-head">
-        <div class="card-title"><i class="fa-solid fa-spell-check"></i> Cek kode</div>
+        <div class="card-title"><i class="fa-solid fa-spell-check"></i> Periksa kode</div>
         <button class="btn text" id="lintRun"><i class="fa-solid fa-play"></i> Periksa</button>
       </div>
       <div id="lintOut"><p class="note">Memeriksa aturan composition (tanpa Math.random, Date, fetch, dll), blok props, config, timeline, dan menjalankan beberapa frame uji. Pemeriksaan juga otomatis berjalan sebelum render.</p></div>
     </div>
 
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title"><i class="fa-solid fa-sliders"></i> Props</div>
-        <button class="btn text" id="resetProps"><i class="fa-solid fa-arrow-rotate-left"></i> Default</button>
       </div>
-      <div id="propsGrid"></div>
-    </div>
+    </details>
   </section>
 
   <!-- RENDER -->
   
   <section class="page" id="page-render">
 
-    <!-- 1. Riwayat render (paling atas) -->
-    <div class="card job-card" id="jobCard" hidden>
-      <div class="card-head">
-        <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat render</div>
-        <button class="btn text" id="hideJob"><i class="fa-solid fa-xmark"></i> Tutup</button>
-      </div>
-      <div id="jobList"></div>
-    </div>
-
-    <!-- 2. Info sistem (dropdown) -->
-    <div class="card sys-card">
-      <button class="sys-toggle" id="sysToggle" type="button">
-        <span class="card-title" style="margin:0"><i class="fa-solid fa-microchip"></i> Info sistem</span>
-        <span class="sys-right">
-          <span class="live" id="sysLive"><i class="fa-solid fa-circle"></i> live</span>
-          <i class="fa-solid fa-chevron-down chev" id="sysChevron"></i>
-        </span>
-      </button>
-      <div id="sysBody" hidden>
-        <div class="sys-grid" id="sysGrid"></div>
-        <div class="hint show" id="sysWarn" style="display:none"><i class="fa-solid fa-triangle-exclamation"></i> <span></span></div>
-      </div>
-    </div>
-
     <!-- 3. Preview & render -->
     <div class="card">
-      <div class="card-title"><i class="fa-solid fa-eye"></i> Preview</div>
+      <div class="card-title"><i class="fa-solid fa-eye"></i> Pratinjau</div>
       <div class="stage"><canvas id="cv" width="720" height="720"></canvas></div>
       <div class="actions">
         <button id="play" class="btn tonal lg"><i class="fa-solid fa-play"></i> Preview</button>
         <button id="render" class="btn filled lg"><i class="fa-solid fa-clapperboard"></i> Render</button>
         <button id="stop" class="btn danger lg" style="display:none"><i class="fa-solid fa-stop"></i> Stop</button>
       </div>
+
+      <p class="note tip">Tekan <b>Render</b> untuk membuat video. Hasilnya otomatis masuk ke Galeri.</p>
 
       <div class="warn-banner" id="renderWarn" hidden>
         <i class="fa-solid fa-hand"></i>
@@ -113,36 +125,6 @@
         <div class="row-actions">
           <a id="dl" class="btn filled" download><i class="fa-solid fa-download"></i> Unduh</a>
           <button id="toGallery" class="btn outlined"><i class="fa-solid fa-photo-film"></i> Galeri</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. Audio -->
-    <div class="card">
-      <div class="card-title"><i class="fa-solid fa-music"></i> Audio <span class="opt">(opsional)</span></div>
-      <input type="file" id="audioFile" accept="audio/*" hidden>
-      <div id="audioEmpty">
-        <button class="btn outlined" id="pickAudio"><i class="fa-solid fa-file-audio"></i> Pilih audio</button>
-        <p class="note">Format mp3, wav, m4a, ogg. Maks 60 MB.</p>
-      </div>
-      <div id="audioSet" hidden>
-        <div class="audio-row">
-          <i class="fa-solid fa-compact-disc"></i>
-          <div class="txt">
-            <div class="name" id="audioName"></div>
-            <div class="meta" id="audioMeta"></div>
-          </div>
-          <button class="icon-btn danger" id="clearAudio" title="Hapus audio"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="loop-row">
-          <div>
-            <div class="loop-title">Loop audio</div>
-            <div class="note" id="loopNote"></div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="loopAudio">
-            <span></span>
-          </label>
         </div>
       </div>
     </div>
@@ -215,7 +197,61 @@
         <span><b id="qLabel">Medium</b></span>
       </div>
     </div>
-  </section>
+<!-- 4. Audio -->
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-music"></i> Audio <span class="opt">(opsional)</span></div>
+      <input type="file" id="audioFile" accept="audio/*" hidden>
+      <div id="audioEmpty">
+        <button class="btn outlined" id="pickAudio"><i class="fa-solid fa-file-audio"></i> Pilih audio</button>
+        <p class="note">Format mp3, wav, m4a, ogg. Maks 60 MB.</p>
+      </div>
+      <div id="audioSet" hidden>
+        <div class="audio-row">
+          <i class="fa-solid fa-compact-disc"></i>
+          <div class="txt">
+            <div class="name" id="audioName"></div>
+            <div class="meta" id="audioMeta"></div>
+          </div>
+          <button class="icon-btn danger" id="clearAudio" title="Hapus audio"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="loop-row">
+          <div>
+            <div class="loop-title">Loop audio</div>
+            <div class="note" id="loopNote"></div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="loopAudio">
+            <span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Riwayat render (paling atas) -->
+    <div class="card job-card" id="jobCard" hidden>
+      <div class="card-head">
+        <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat render</div>
+        <button class="btn text" id="hideJob"><i class="fa-solid fa-xmark"></i> Tutup</button>
+      </div>
+      <div id="jobList"></div>
+    </div>
+
+    <!-- 2. Info sistem (dropdown) -->
+    <div class="card sys-card">
+      <button class="sys-toggle" id="sysToggle" type="button">
+        <span class="card-title" style="margin:0"><i class="fa-solid fa-microchip"></i> Info sistem</span>
+        <span class="sys-right">
+          <span class="live" id="sysLive"><i class="fa-solid fa-circle"></i> live</span>
+          <i class="fa-solid fa-chevron-down chev" id="sysChevron"></i>
+        </span>
+      </button>
+      <div id="sysBody" hidden>
+        <div class="sys-grid" id="sysGrid"></div>
+        <div class="hint show" id="sysWarn" style="display:none"><i class="fa-solid fa-triangle-exclamation"></i> <span></span></div>
+      </div>
+    </div>
+
+      </section>
 
   <!-- GALERI -->
   <section class="page" id="page-gallery">
@@ -263,11 +299,10 @@
 </main>
 
 <nav class="bottomnav" role="tablist">
-  <button class="nav-item active" data-tab="editor"><span class="ind"><i class="fa-solid fa-code"></i></span><span>Editor</span></button>
+  <button class="nav-item active" data-tab="editor"><span class="ind"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span>Buat</span></button>
   <button class="nav-item" data-tab="render"><span class="ind"><i class="fa-solid fa-clapperboard"></i></span><span>Render</span></button>
   <button class="nav-item" data-tab="gallery"><span class="ind"><i class="fa-solid fa-photo-film"></i></span><span>Galeri</span></button>
   <button class="nav-item" data-tab="saved"><span class="ind"><i class="fa-solid fa-floppy-disk"></i></span><span>Simpan</span></button>
-  <button class="nav-item" data-tab="docs"><span class="ind"><i class="fa-solid fa-book"></i></span><span>Docs</span></button>
 </nav>
 
 <div id="snackbars"></div>

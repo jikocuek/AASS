@@ -1,4 +1,7 @@
-# CodeVideo Native 2.0
+# ZCODE (CodeVideo Native 2.1)
+
+Update 2.1: tampilan baru yang rapi untuk pengguna awam, navbar 4 menu (Buat, Render, Galeri, Simpan), logo ZCODE, layar loading animasi logo, ikon offline (tanpa CDN).
+
 
 Android wrapper for the original Code → Video composition engine. This update replaces the old placeholder Kotlin template renderer with the original JavaScript Canvas 2D runtime.
 

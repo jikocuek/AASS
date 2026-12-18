@@ -13,7 +13,7 @@ particles: ['Partikel', '2D'], bars: ['Bar chart', '2D'], typewriter: ['Ketik', 
 wave: ['Gelombang', '2D'], pulse: ['Denyut', '2D'],
 cube: ['Kubus', '3D'], globe: ['Bola titik', '3D'], torus: ['Torus', '3D'],
 };
-const TITLES = { editor: 'Editor', render: 'Render', gallery: 'Galeri', saved: 'Tersimpan', docs: 'Dokumentasi' };
+const TITLES = { editor: 'Buat Video', render: 'Render', gallery: 'Galeri Video', saved: 'Tersimpan', docs: 'Bantuan', settings: 'Setelan' };
 const state = { size: 720, ratio: '1:1', fps: 30, dur: 5, quality: 'medium' };
 const RATIOS = { '1:1': [1, 1], '16:9': [16, 9], '9:16': [9, 16], '4:5': [4, 5] };
 const QUALITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' };
@@ -86,7 +86,7 @@ function showTab(name) {
 const prev = currentTab();
 if (prev !== name) scrollMemo[prev] = window.scrollY;
 if (prev === 'gallery' && name !== 'gallery') stopPlayer();
-document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+document.querySelectorAll('.nav-item, .hb').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
 document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
 $('pageTitle').textContent = TITLES[name] || name;
 if (name === 'gallery') loadGallery();
@@ -96,7 +96,7 @@ if (name === 'render') { refreshJobs(); updateSysPolling(); }
 else { stopSysPolling(); stopJobPolling(); }
 window.scrollTo(0, scrollMemo[name] || 0);
 }
-document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('.nav-item, .hb').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $('toGallery').onclick = () => showTab('gallery');
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const SNACK_ICON = { success: 'circle-check', error: 'circle-exclamation', warn: 'triangle-exclamation', info: 'circle-info' };
@@ -444,7 +444,7 @@ grid.innerHTML = '<div class="empty"><i class="fa-solid fa-triangle-exclamation"
 return;
 }
 if (!schema.length) {
-grid.innerHTML = '<div class="empty"><i class="fa-solid fa-sliders"></i>Composition ini belum punya props.<br>Tambahkan blok <code>/* props [...] */</code> di baris pertama.</div>';
+grid.innerHTML = '<div class="empty"><i class="fa-solid fa-sliders"></i>Template ini tidak punya pengaturan tambahan.<br>Langsung lanjut ke Render, atau buka Mode lanjutan untuk mengedit kode.</div>';
 return;
 }
 schema.forEach(item => {

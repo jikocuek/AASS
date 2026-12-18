@@ -62,17 +62,6 @@ settingsPage.innerHTML = `
 <p class="note">Model: <b>${MODEL_LABEL}</b> lewat Groq. Batas file untuk paket gratis adalah 25 MB.</p>
 </div>`;
 document.querySelector('main').appendChild(settingsPage);
-const nav = document.querySelector('nav.bottomnav');
-const navBtn = document.createElement('button');
-navBtn.className = 'nav-item';
-navBtn.dataset.tab = 'settings';
-navBtn.innerHTML = '<span class="ind"><i class="fa-solid fa-gear"></i></span><span>Setelan</span>';
-nav.appendChild(navBtn);
-nav.style.gridTemplateColumns = 'repeat(6, 1fr)';
-navBtn.addEventListener('click', () => {
-showTab('settings');
-$('pageTitle').textContent = 'Setelan';
-});
 function refreshKeyState() {
 const k = getKey();
 $('gState').className = 'settings-state' + (k ? '' : ' none');

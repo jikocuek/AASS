@@ -14,6 +14,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import java.io.OutputStream
 import java.util.Base64
@@ -28,12 +30,12 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(20, 18, 24)
-        window.navigationBarColor = android.graphics.Color.rgb(20, 18, 24)
+        window.statusBarColor = android.graphics.Color.rgb(14, 15, 17)
+        window.navigationBarColor = android.graphics.Color.rgb(14, 15, 17)
         window.decorView.systemUiVisibility = 0
 
         webView = WebView(this)
-        webView.setBackgroundColor(android.graphics.Color.rgb(20, 18, 24))
+        webView.setBackgroundColor(android.graphics.Color.rgb(14, 15, 17))
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = true
@@ -69,6 +71,11 @@ class MainActivity : ComponentActivity() {
                     false
                 }
             }
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(webView) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsetsCompat.CONSUMED
         }
         setContentView(webView)
         webView.loadUrl("file:///android_asset/site/index.html")
